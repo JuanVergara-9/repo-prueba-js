@@ -5,35 +5,20 @@ const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
 const loginMsg = document.getElementById("loginMsg");
 const registerMsg = document.getElementById("registerMsg");
-const notesList = document.getElementById("notesList");
-const noteInput = document.getElementById("noteInput");
-const addNoteBtn = document.getElementById("addNoteBtn");
-const workspaceBtn = document.getElementById("workspaceBtn");
-const logoutBtn = document.getElementById("logoutBtn");
-const homeActions = document.getElementById("homeActions");
+const workspaceUserName = document.getElementById("workspaceUserName");
+const confirmLogout = document.getElementById("confirmLogout");
+const workspaceContent = document.getElementById("workspaceContent");
 
 // ===== Funciones de UI =====
 // Renderizar información del usuario
 function renderUserInfo(user) {
-    const userInfo = document.getElementById("userInfo");
-    const homeTitle = document.getElementById("homeTitle");
-    const logoutName = document.getElementById("logoutName");
-
     if (!user) {
-        if (userInfo) userInfo.textContent = "Sin sesión.";
-        if (homeTitle) homeTitle.textContent = "DELIBOOK";
-        if (logoutName) logoutName.textContent = "";
+        if (workspaceUserName) workspaceUserName.textContent = "";
         return;
     }
 
-    if (userInfo) {
-        userInfo.textContent = `${user.nombre} ${user.apellido} (${user.usuario})`;
-    }
-    if (homeTitle) {
-        homeTitle.textContent = `Hola, ${user.nombre}`;
-    }
-    if (logoutName) {
-        logoutName.textContent = user.nombre;
+    if (workspaceUserName) {
+        workspaceUserName.textContent = user.nombre;
     }
 }
 
@@ -97,9 +82,8 @@ if (loginForm) {
         
         if (result.success) {
             renderUserInfo(result.user);
-            updateNavVisibility();
             loginForm.reset();
-            navigateTo("home");
+            navigateTo("workspace");
         } else {
             showMessage(loginMsg, result.message, "error");
         }
@@ -108,113 +92,30 @@ if (loginForm) {
 
 // ===== Logout =====
 function handleLogout() {
-    const currentUser = getCurrentUser();
-    
-    // Renderizar el nombre en logout antes de limpiar
-    if (currentUser) {
-        const logoutName = document.getElementById("logoutName");
-        if (logoutName) {
-            logoutName.textContent = currentUser.nombre;
-        }
-    }
-    
+    // Solo navegar a la pantalla de confirmación
+    navigateTo("logout");
+}
+
+// Confirmar logout (cuando presiona SI)
+function confirmLogoutAction() {
     clearSession();
     renderUserInfo(null);
-    updateNavVisibility();
-    navigateTo("logout");
-    
-    // Redirigir al inicio después de 2 segundos
-    setTimeout(() => {
-        navigateTo("home");
-    }, 2000);
+    navigateTo("home");
 }
 
-// ===== Actualizar visibilidad de navegación =====
-function updateNavVisibility() {
-    const loggedIn = isLoggedIn();
-    
-    if (workspaceBtn) {
-        workspaceBtn.style.display = loggedIn ? "inline-block" : "none";
-    }
-    if (logoutBtn) {
-        logoutBtn.style.display = loggedIn ? "inline-block" : "none";
-    }
-    if (homeActions) {
-        if (loggedIn) {
-            homeActions.innerHTML = `
-                <button class="primary-btn" data-go="workspace">Ir al espacio de trabajo</button>
-                <button class="ghost-btn" data-go="logout">Cerrar sesión</button>
-            `;
-            // Re-attach event listeners
-            const newButtons = homeActions.querySelectorAll("[data-go]");
-            newButtons.forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const target = btn.dataset.go;
-                    if (target === "logout") {
-                        handleLogout();
-                    } else {
-                        navigateTo(target);
-                    }
-                });
-            });
-        } else {
-            homeActions.innerHTML = `
-                <button class="primary-btn" data-go="login">Iniciar Sesión</button>
-                <button class="ghost-btn" data-go="register">Registrarse</button>
-            `;
-            // Re-attach event listeners
-            const newButtons = homeActions.querySelectorAll("[data-go]");
-            newButtons.forEach(btn => {
-                btn.addEventListener("click", () => {
-                    navigateTo(btn.dataset.go);
-                });
-            });
-        }
-    }
-}
-
-// ===== Notas rápidas en workspace =====
-function getNotes() {
-    return JSON.parse(localStorage.getItem("notasDeliBook") || "[]");
-}
-
-function saveNotes(list) {
-    localStorage.setItem("notasDeliBook", JSON.stringify(list));
-}
-
-function renderNotes() {
-    if (!notesList) return;
-    const notes = getNotes();
-    notesList.innerHTML = "";
-    notes.forEach((note) => {
-        const li = document.createElement("li");
-        li.textContent = note;
-        notesList.appendChild(li);
-    });
-}
-
-if (addNoteBtn) {
-    addNoteBtn.addEventListener("click", () => {
-        const text = noteInput.value.trim();
-        if (!text) return;
-        const list = getNotes();
-        list.push(text);
-        saveNotes(list);
-        noteInput.value = "";
-        renderNotes();
-    });
+// Inicializar botón de confirmación de logout
+if (confirmLogout) {
+    confirmLogout.addEventListener("click", confirmLogoutAction);
 }
 
 // ===== Estado inicial =====
 function init() {
     const user = getCurrentUser();
     renderUserInfo(user);
-    renderNotes();
-    updateNavVisibility();
     
     // Verificar si hay sesión activa
     if (user) {
-        navigateTo("home");
+        navigateTo("workspace");
     } else {
         navigateTo("home"); // Mostrar home público primero
     }
