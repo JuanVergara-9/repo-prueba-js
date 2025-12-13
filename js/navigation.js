@@ -55,10 +55,17 @@ function checkAccess(screenName) {
     return true;
 }
 
-// Navegar con control de acceso
+// Navegar con control de acceso ---- revisar aca antes del examen
 function navigateTo(screenName) {
     if (checkAccess(screenName)) {
         showScreen(screenName);
+        
+        // Inicializar workspace si se navega a esa pantalla
+        if (screenName === "workspace" && typeof initWorkspace === 'function') {
+            setTimeout(() => {
+                initWorkspace();
+            }, 100);
+        }
     }
 }
 

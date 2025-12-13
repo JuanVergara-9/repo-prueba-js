@@ -386,7 +386,66 @@ body {
 .workspace-content {
     margin-bottom: 2rem;
     min-height: 300px;
+    width: 100%;
     /* Preparado para agregar contenido (calendario, lista de tareas, etc.) */
+}
+
+/* Estilos para la funcionalidad del AREA DE TRABAJO */
+.workspace-feature {
+    width: 100%;
+    padding: 1rem;
+}
+
+/* Ejemplo de estilos para lista de tareas */
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.task-item {
+    background: var(--white);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+/* Ejemplo de estilos para calendario */
+.calendar-container {
+    width: 100%;
+    background: var(--white);
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid var(--border);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.calendar-day:hover {
+    background: var(--secondary);
 }
 
 .workspace-screen {
